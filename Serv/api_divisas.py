@@ -1,51 +1,51 @@
 import requests
 
-MONEDAS_VALIDAS =("dolar", "euro", "uf")
+MONEDAS_VALIDAS = {
+    "dolar": "USD",
+    "euro": "EUR",
+    "libra": "GBP"
+}
+
 TIMEOUT_SEGUNDOS = 5
+URL_DIVISAS = "https://open.er-api.com/v6/latest/CLP"
 
 def obtener_valor_moneda(moneda: str) -> float | None:
-    """Consulta el valor actual de una moneda en mindicador.cl."""
-
-    #validacion de entrada, que no sea texto
+    """Consulta cuántos pesos chilenos (CLP) equivale 1 unidad de la moneda indicada."""
     if not isinstance(moneda, str):
-        print("[AVISO] El tipo de moneda ingresado no es válido.")
+        print("[Aviso] El tipo de moneda ingresado no es valido.")
         return None
-    #limpiar espacios y pasa a minuscula (DOLAR -> dolar)
+
     moneda_limpia = moneda.strip().lower()
-
-    #verificacion tipo de moneda
     if moneda_limpia not in MONEDAS_VALIDAS:
-        print(f"[AVISO] Moneda no soportada. Usa: {', '.join(MONEDAS_VALIDAS)}")
+        print(f"[Aviso] Moneda no soportada. Usa: {', '.join(MONEDAS_VALIDAS.keys())}")
         return None
 
-    url = f"https://mindicador.cl/api/{moneda_limpia}"
-
-    #peticion HTTP protegida ante fallos de red o demoras
+    codigo_iso = MONEDAS_VALIDAS[moneda_limpia]
 
     try:
-        respuesta = requests.get(url, timeout=TIMEOUT_SEGUNDOS)
+        respuesta= requests.get(URL_DIVISAS, timeout=TIMEOUT_SEGUNDOS)
 
-        # 3. Validación del código de estado HTTP (200 = todo salió bien)
         if respuesta.status_code != 200:
             print("[Error] No fue posible consultar el servicio de divisas en este momento.")
             return None
 
-        # Convertimos el texto JSON que respondió la API a un diccionario de Python
         datos = respuesta.json()
+        tasas = datos.get("rates", {})
 
-        # En mindicador.cl, el valor más reciente está en la posición [0] de "serie"
-        serie = datos.get("serie", [])
-        if not serie or "valor" not in serie[0]:
+        if codigo_iso not in tasas or tasas[codigo_iso] <= 0:
             print("[Error] La respuesta del servicio no contiene el valor esperado.")
             return None
 
-        return float(serie[0]["valor"])
-
-    except requests.exceptions.RequestException:
-        # Captura sin internet, DNS caído o timeout, sin mostrar rutas ni detalles internos
-        print("[Error] Sin conexión al servicio externo de divisas.")
+        valor_en_clp = 1 / float(tasas[codigo_iso])
+        return round(valor_en_clp, 2)
+    
+    except requests.exceptions.Timeout:
+        print("[Error] Tiempo de espera agotado al consultar el servicio de divisas.")
         return None
-    except (ValueError, KeyError, TypeError):
+    except requests.exceptions.RequestException:
+        print("[Error] Sin conexión al servicio externo de divisas,")
+        return None
+    except (ValueError, KeyError, TypeError, ZeroDivisionError):
         print("[Error] Hubo un problema al interpretar los datos recibidos.")
         return None
 
@@ -59,9 +59,13 @@ def convertir_salario(salario_clp: float, moneda: str) -> float | None:
     if valor_moneda is None or valor_moneda <= 0:
         return None
 
-    return round (salario_clp / valor_moneda, 2)
+    return round(salario_clp/valor_moneda, 2)
 
 if __name__ == "__main__":
     valor_dolar = obtener_valor_moneda("dolar")
     if valor_dolar is not None:
-        print(f"Valor actual del dólar: ${valor_dolar}")
+        print (f"Valor actual del dólar: ${valor_dolar} CLP")
+
+    sueldo_usd = convertir_salario(1000000, "dolar")
+    if sueldo_usd is not None:
+        print(f"$1.000.000 CLP equivalen a USD {sueldo_usd}")
