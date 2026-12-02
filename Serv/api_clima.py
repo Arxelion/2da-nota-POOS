@@ -59,7 +59,7 @@ def obtener_clima_ciudad(ciudad: str) -> dict | None:
         print("[Error] No fue posible interpretar los datos de clima recibidos.")
         return None
 
-    if __name__ == "__main__":
-        resultado = obtener_clima_ciudad("Santiago")
-        if resultado:
-            print(resultado)
+if __name__ == "__main__":
+    resultado = obtener_clima_ciudad("Santiago")
+    if resultado:
+        print(resultado)
