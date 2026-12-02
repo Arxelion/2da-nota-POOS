@@ -49,6 +49,17 @@ def obtener_valor_moneda(moneda: str) -> float | None:
         print("[Error] Hubo un problema al interpretar los datos recibidos.")
         return None
 
+def convertir_salario(salario_clp: float, moneda: str) -> float | None:
+    """Convierte un salario en pesos chilenos (CLP) a la moneda indicada."""
+    if not isinstance(salario_clp, (int, float)) or salario_clp <= 0:
+        print("[Aviso] El salario debe ser un número mayor a 0.")
+        return None
+
+    valor_moneda = obtener_valor_moneda(moneda)
+    if valor_moneda is None or valor_moneda <= 0:
+        return None
+
+    return round (salario_clp / valor_moneda, 2)
 
 if __name__ == "__main__":
     valor_dolar = obtener_valor_moneda("dolar")
