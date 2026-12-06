@@ -2,7 +2,7 @@ from datetime import date
 
 
 class RegistroTiempo:
-    """Representa un bloque de horas trabajadas por un empleado en un proyecto."""
+    #Representa un bloque de horas trabajadas por un empleado en un proyecto
 
     def __init__(
         self,
@@ -51,11 +51,11 @@ class RegistroTiempo:
         return self.__aprobado
 
     def aprobar(self) -> None:
-        """Marca el registro de tiempo como aprobado."""
+        #Marca el registro de tiempo como aprobado
         self.__aprobado = True
 
     def validar(self) -> bool:
-        """Valida reglas alineadas con la tabla registros_tiempo en SQLite."""
+        #Valida reglas alineadas con la tabla registros_tiempo en SQLite
         horas_validas = not isinstance(self.__horas, bool) and 0.5 <= float(self.__horas) <= 24.0
         descripcion_valida = isinstance(self.__descripcion, str) and (3 <= len(self.__descripcion.strip()) <= 400)
         fecha_ok = isinstance(self.__fecha, date)

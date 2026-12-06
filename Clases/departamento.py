@@ -4,7 +4,7 @@ from Clases.gerente import Gerente
 
 
 class Departamento:
-    """Agrupa empleados y un gerente opcional dentro de la empresa."""
+    #Agrupa empleados y un gerente opcional dentro de la empresa
 
     def __init__(self, id: int, nombre: str):
         if not isinstance(nombre, str) or not (2 <= len(nombre.strip()) <= 60):
@@ -27,7 +27,7 @@ class Departamento:
         return self.__gerente
 
     def agregarEmpleado(self, emp: Empleado) -> None:
-        """Agrega un empleado; si ya pertenecía a otro departamento, lo reasigna."""
+        #Agrega un empleado; si ya pertenecía a otro departamento, lo reasigna
         if not isinstance(emp, Empleado):
             raise TypeError("Solo se pueden agregar instancias de Empleado.")
         if emp in self.__empleados:
@@ -39,7 +39,7 @@ class Departamento:
         emp._setDepartamento(self)
 
     def quitarEmpleado(self, emp: Empleado) -> None:
-        """Quita un empleado; si era el gerente, el departamento queda sin gerente."""
+        #Quita un empleado; si era el gerente, el departamento queda sin gerente
         if emp not in self.__empleados:
             raise ValueError(f"{emp.obtenerNombre()} no pertenece a {self.__nombre}.")
         self.__empleados.remove(emp)
@@ -48,7 +48,7 @@ class Departamento:
             self.__gerente = None
 
     def asignarGerente(self, emp: Gerente) -> None:
-        """Designa al gerente del departamento; si no pertenece aún, lo agrega."""
+        #Designa al gerente del departamento; si no pertenece aún, lo agrega
         if not isinstance(emp, Gerente):
             raise TypeError("El gerente del departamento debe ser una instancia de Gerente.")
         if emp not in self.__empleados:

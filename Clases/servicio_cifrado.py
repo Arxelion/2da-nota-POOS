@@ -8,7 +8,7 @@ load_dotenv()
 
 
 class ServicioCifrado:
-    """Gestiona el cifrado reversible de datos personales y el hashing de contraseñas."""
+    #Gestiona el cifrado reversible de datos personales y el hashing de contraseñas
 
     def __init__(self):
         clave = os.getenv("CLAVE_CIFRADO")
@@ -20,13 +20,13 @@ class ServicioCifrado:
             raise ValueError("La CLAVE_CIFRADO en .env no tiene un formato Fernet válido.") from e
 
     def cifrar(self, dato: str) -> str:
-        """Cifra un texto sensible (dirección, teléfono, email) y devuelve el token en texto."""
+        #Cifra un texto sensible (dirección, teléfono, email) y devuelve el token en texto
         if not isinstance(dato, str) or not dato.strip():
             raise ValueError("El dato a cifrar debe ser un texto no vacío.")
         return self.__fernet.encrypt(dato.strip().encode("utf-8")).decode("utf-8")
 
     def descifrar(self, dato_cifrado: str) -> str:
-        """Descifra un token previamente cifrado por este servicio."""
+        #Descifra un token previamente cifrado por este servicio
         if not isinstance(dato_cifrado, str) or not dato_cifrado.strip():
             raise ValueError("El dato a descifrar debe ser un texto no vacío.")
         try:
@@ -36,7 +36,7 @@ class ServicioCifrado:
 
     @staticmethod
     def hashear_password(password: str) -> str:
-        """Genera un hash seguro con salt aleatorio (formato: salt_hex:hash_hex)."""
+        #Genera un hash seguro con salt aleatorio (formato: salt_hex:hash_hex)
         if not isinstance(password, str) or len(password) < 4:
             raise ValueError("La contraseña debe ser un texto de al menos 4 caracteres.")
         salt = os.urandom(16)
@@ -45,7 +45,7 @@ class ServicioCifrado:
 
     @staticmethod
     def verificar_password(password: str, password_hash: str) -> bool:
-        """Verifica si una contraseña en texto plano coincide con su hash almacenado."""
+        #Verifica si una contraseña en texto plano coincide con su hash almacenado
         if not isinstance(password, str) or not isinstance(password_hash, str):
             return False
         try:
@@ -60,13 +60,13 @@ class ServicioCifrado:
 if __name__ == "__main__":
     servicio = ServicioCifrado()
 
-    # Prueba de cifrado reversible (datos personales)
+    # Prueba de cifrado reversible 
     correo = "empleado@ecotech.cl"
     correo_cifrado = servicio.cifrar(correo)
     print("Cifrado:", correo_cifrado)
     print("Descifrado:", servicio.descifrar(correo_cifrado))
 
-    # Prueba de hashing irreversible (contraseñas)
+    # Prueba de hashing irreversible 
     clave_hash = servicio.hashear_password("EcoTech2026!")
     print("Hash guardado:", clave_hash)
     print("Clave correcta:", servicio.verificar_password("EcoTech2026!", clave_hash))

@@ -1,12 +1,10 @@
 import sqlite3
 from Base_Datos.conexion import obtener_conexion
 
-# Topes alineados con Base_Datos/conexion.py
 MAX_NOMBRE_DEPTO = 60
 
-
 def crear_departamento(nombre: str, gerente_id: int | None = None) -> int | None:
-    """Crea un departamento nuevo validando largo del nombre y gerente opcional."""
+    #Crea un departamento nuevo validando largo del nombre y gerente opcional
     if not isinstance(nombre, str) or not (2 <= len(nombre.strip()) <= MAX_NOMBRE_DEPTO):
         print(f"[Aviso] El nombre del departamento debe tener entre 2 y {MAX_NOMBRE_DEPTO} caracteres.")
         return None
@@ -47,7 +45,7 @@ def crear_departamento(nombre: str, gerente_id: int | None = None) -> int | None
 
 
 def listar_departamentos() -> list[dict]:
-    """Lista todos los departamentos con el nombre de su gerente y cantidad de empleados."""
+    #Lista todos los departamentos con el nombre de su gerente y cantidad de empleados
     conexion = None
     try:
         conexion = obtener_conexion()
@@ -78,7 +76,7 @@ def listar_departamentos() -> list[dict]:
 
 
 def obtener_departamento_por_id(departamento_id: int) -> dict | None:
-    """Busca un departamento específico por su ID."""
+    #Busca un departamento específico por su ID
     if isinstance(departamento_id, bool) or not isinstance(departamento_id, int) or departamento_id <= 0:
         return None
 
@@ -107,7 +105,7 @@ def obtener_departamento_por_id(departamento_id: int) -> dict | None:
 
 
 def asignar_gerente_departamento(departamento_id: int, gerente_id: int | None) -> bool:
-    """Asigna o remueve (si gerente_id es None) el gerente de un departamento."""
+    #Asigna o remueve (si gerente_id es None) el gerente de un departamento
     if isinstance(departamento_id, bool) or not isinstance(departamento_id, int) or departamento_id <= 0:
         return False
     if gerente_id is not None and (isinstance(gerente_id, bool) or not isinstance(gerente_id, int) or gerente_id <= 0):
@@ -141,7 +139,7 @@ def asignar_gerente_departamento(departamento_id: int, gerente_id: int | None) -
 
 
 def asignar_empleado_departamento(empleado_id: int, departamento_id: int | None) -> bool:
-    """Asigna o cambia a un empleado de departamento (o lo deja sin departamento si es None)."""
+    #Asigna o cambia a un empleado de departamento (o lo deja sin departamento si es None)
     if isinstance(empleado_id, bool) or not isinstance(empleado_id, int) or empleado_id <= 0:
         return False
     if departamento_id is not None and (isinstance(departamento_id, bool) or not isinstance(departamento_id, int) or departamento_id <= 0):
@@ -175,7 +173,7 @@ def asignar_empleado_departamento(empleado_id: int, departamento_id: int | None)
 
 
 def eliminar_departamento(departamento_id: int) -> bool:
-    """Elimina un departamento por su ID (empleados asociados quedan con departamento_id = NULL)."""
+    #Elimina un departamento por su ID (empleados asociados quedan con departamento_id = NULL)
     if isinstance(departamento_id, bool) or not isinstance(departamento_id, int) or departamento_id <= 0:
         return False
 

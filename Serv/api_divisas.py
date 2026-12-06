@@ -10,7 +10,7 @@ TIMEOUT_SEGUNDOS = 5
 URL_DIVISAS = "https://open.er-api.com/v6/latest/CLP"
 
 def obtener_valor_moneda(moneda: str) -> float | None:
-    """Consulta cuántos pesos chilenos (CLP) equivale 1 unidad de la moneda indicada."""
+    #Consulta cuántos pesos chilenos (CLP) equivale 1 unidad de la moneda indicada
     if not isinstance(moneda, str):
         print("[Aviso] El tipo de moneda ingresado no es valido.")
         return None
@@ -50,7 +50,7 @@ def obtener_valor_moneda(moneda: str) -> float | None:
         return None
 
 def convertir_salario(salario_clp: float, moneda: str) -> float | None:
-    """Convierte un salario en pesos chilenos (CLP) a la moneda indicada."""
+    #Convierte un salario en pesos chilenos (CLP) a la moneda indicada
     if not isinstance(salario_clp, (int, float)) or salario_clp <= 0:
         print("[Aviso] El salario debe ser un número mayor a 0.")
         return None

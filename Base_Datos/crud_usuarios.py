@@ -2,19 +2,17 @@ import re
 import sqlite3
 from Base_Datos.conexion import obtener_conexion
 
-# Límites alineados con Base_Datos/conexion.py
 MIN_USERNAME = 3
 MAX_USERNAME = 30
 MIN_HASH = 10
 MAX_HASH = 256
 MAX_PERMISOS = 300
 
-# Caracteres seguros para username (letras, números, punto, guion y guion bajo)
 PATRON_USERNAME = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
 def _validar_hash(password_hash: str) -> bool:
-    """Valida formato básico salt_hex:hash_hex y longitud permitida."""
+    #Valida formato básico salt_hex:hash_hex y longitud permitida
     if not isinstance(password_hash, str) or not (MIN_HASH <= len(password_hash) <= MAX_HASH):
         return False
     if ":" not in password_hash:
@@ -29,7 +27,7 @@ def crear_usuario(
     empleado_id: int,
     rol_id: int,
 ) -> int | None:
-    """Crea un usuario validando username, formato de hash y llaves foráneas."""
+    #Crea un usuario validando username, formato de hash y llaves foráneas
     if not isinstance(username, str):
         print("[Aviso] El nombre de usuario debe ser un texto.")
         return None
@@ -87,7 +85,7 @@ def crear_usuario(
 
 
 def obtener_usuario_por_username(username: str) -> dict | None:
-    """Busca un usuario por username e incluye información de su rol y permisos."""
+    #Busca un usuario por username e incluye información de su rol y permisos
     if not isinstance(username, str):
         return None
 
@@ -127,7 +125,7 @@ def obtener_usuario_por_username(username: str) -> dict | None:
 
 
 def listar_usuarios() -> list[dict]:
-    """Lista usuarios registrados omitiendo password_hash por seguridad."""
+    #Lista usuarios registrados omitiendo password_hash por seguridad
     conexion = None
     try:
         conexion = obtener_conexion()
@@ -158,7 +156,7 @@ def listar_usuarios() -> list[dict]:
 
 
 def actualizar_password_usuario(usuario_id: int, nuevo_password_hash: str) -> bool:
-    """Actualiza el hash de contraseña de un usuario validando su formato."""
+    #Actualiza el hash de contraseña de un usuario validando su formato
     if isinstance(usuario_id, bool) or not isinstance(usuario_id, int) or usuario_id <= 0:
         return False
     if not _validar_hash(nuevo_password_hash):
@@ -187,7 +185,7 @@ def actualizar_password_usuario(usuario_id: int, nuevo_password_hash: str) -> bo
 
 
 def listar_roles() -> list[dict]:
-    """Retorna todos los roles configurados en el sistema."""
+    #Retorna todos los roles configurados en el sistema
     conexion = None
     try:
         conexion = obtener_conexion()

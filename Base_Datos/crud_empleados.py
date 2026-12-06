@@ -2,14 +2,13 @@ from datetime import datetime
 import sqlite3
 from Base_Datos.conexion import obtener_conexion
 
-# Límites alineados con las restricciones CHECK definidas en Base_Datos/conexion.py
 MAX_NOMBRE = 100
 MAX_CIFRADO = 500
 MAX_MONTO = 1_000_000_000.0
 
 
 def _validar_fecha_cl(fecha: str) -> bool:
-    """Verifica que la fecha tenga formato chileno DD-MM-YYYY y exista en el calendario."""
+    #Verifica que la fecha tenga formato chileno DD-MM-YYYY y exista en el calendario
     if not isinstance(fecha, str):
         return False
     texto = fecha.strip()
@@ -23,7 +22,7 @@ def _validar_fecha_cl(fecha: str) -> bool:
 
 
 def _validar_texto_cifrado(valor: str) -> bool:
-    """Valida que un campo cifrado sea texto no vacío dentro del tope de longitud."""
+    #Valida que un campo cifrado sea texto no vacío dentro del tope de longitud
     return isinstance(valor, str) and 1 <= len(valor) <= MAX_CIFRADO
 
 
@@ -38,7 +37,7 @@ def crear_empleado(
     bono_gerencial: float = 0.0,
     departamento_id: int | None = None,
 ) -> int | None:
-    """Inserta un empleado validando tipos, rangos y longitudes antes de consultar SQLite."""
+    #Inserta un empleado validando tipos, rangos y longitudes antes de consultar SQLite
     if not isinstance(nombre, str) or not (2 <= len(nombre.strip()) <= MAX_NOMBRE):
         print(f"[Aviso] El nombre debe tener entre 2 y {MAX_NOMBRE} caracteres.")
         return None
@@ -118,7 +117,7 @@ def crear_empleado(
 
 
 def obtener_empleado_por_id(empleado_id: int) -> dict | None:
-    """Busca un empleado por su ID e incluye el nombre de su departamento si tiene."""
+    #Busca un empleado por su ID e incluye el nombre de su departamento si tiene
     if isinstance(empleado_id, bool) or not isinstance(empleado_id, int) or empleado_id <= 0:
         return None
 
@@ -147,7 +146,7 @@ def obtener_empleado_por_id(empleado_id: int) -> dict | None:
 
 
 def listar_empleados(solo_gerentes: bool = False) -> list[dict]:
-    """Retorna todos los empleados o solo aquellos marcados como gerentes."""
+    #Retorna todos los empleados o solo aquellos marcados como gerente
     conexion = None
     try:
         conexion = obtener_conexion()
@@ -184,7 +183,7 @@ def listar_empleados(solo_gerentes: bool = False) -> list[dict]:
 
 
 def actualizar_empleado(empleado_id: int, **campos) -> bool:
-    """Actualiza campos permitidos de un empleado validando formato y longitud."""
+    #Actualiza campos permitidos de un empleado validando formato y longitud
     if isinstance(empleado_id, bool) or not isinstance(empleado_id, int) or empleado_id <= 0 or not campos:
         return False
 
@@ -270,7 +269,7 @@ def actualizar_empleado(empleado_id: int, **campos) -> bool:
 
 
 def eliminar_empleado(empleado_id: int) -> bool:
-    """Elimina un empleado por su ID aplicando las reglas de llave foránea de SQLite."""
+    #E  limina un empleado por su ID aplicando las reglas de llave foránea de SQLite
     if isinstance(empleado_id, bool) or not isinstance(empleado_id, int) or empleado_id <= 0:
         return False
 

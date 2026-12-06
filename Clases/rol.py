@@ -1,5 +1,5 @@
 class Rol:
-    """Define un rol del sistema y los módulos a los que tiene acceso."""
+    #Define un rol del sistema y los módulos a los que tiene acceso
 
     def __init__(
         self,
@@ -36,7 +36,7 @@ class Rol:
         return list(self.__permisos)
 
     def tienePermiso(self, modulo: str) -> bool:
-        """Verifica si el rol tiene acceso al módulo indicado."""
+        #Verifica si el rol tiene acceso al módulo indicado
         return isinstance(modulo, str) and modulo.strip() in self.__permisos
 
     def __str__(self) -> str:

@@ -3,7 +3,7 @@ from Clases.informe import Informe
 
 
 class InformeExcel(Informe):
-    """Genera y exporta informes del sistema en formato .xlsx."""
+    #Genera y exporta informes del sistema en formato .xlsx
 
     def generar(self) -> None:
         self._filas = self._construir_filas_base()

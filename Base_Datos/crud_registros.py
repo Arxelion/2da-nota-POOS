@@ -2,7 +2,6 @@ from datetime import datetime
 import sqlite3
 from Base_Datos.conexion import obtener_conexion
 
-# Límites alineados con Base_Datos/conexion.py
 MIN_HORAS = 0.5
 MAX_HORAS = 24.0
 MIN_DESC = 3
@@ -10,7 +9,7 @@ MAX_DESC = 400
 
 
 def _validar_fecha_cl(fecha: str) -> bool:
-    """Verifica que la fecha tenga formato chileno DD-MM-YYYY."""
+    #Verifica que la fecha tenga formato chileno DD-MM-YYYY
     if not isinstance(fecha, str):
         return False
     texto = fecha.strip()
@@ -30,7 +29,7 @@ def registrar_horas(
     horas: float,
     descripcion: str,
 ) -> int | None:
-    """Registra horas trabajadas validando IDs, fecha, rango de horas y descripción."""
+    #Registra horas trabajadas validando IDs, fecha, rango de horas y descripción
     if isinstance(empleado_id, bool) or not isinstance(empleado_id, int) or empleado_id <= 0:
         print("[Aviso] 'empleado_id' debe ser un entero positivo.")
         return None
@@ -84,7 +83,7 @@ def listar_registros_tiempo(
     proyecto_id: int | None = None,
     solo_pendientes: bool = False,
 ) -> list[dict]:
-    """Lista registros de tiempo ordenados cronológicamente (DD-MM-YYYY) con filtros opcionales."""
+    #Lista registros de tiempo ordenados cronológicamente (DD-MM-YYYY) con filtros opcionales
     sql = """
         SELECT
             rt.*,
@@ -133,7 +132,7 @@ def listar_registros_tiempo(
 
 
 def aprobar_registro_tiempo(registro_id: int, aprobado: int = 1) -> bool:
-    """Aprueba (aprobado=1) o deja pendiente (aprobado=0) un registro de horas."""
+    #Aprueba (aprobado=1) o deja pendiente (aprobado=0) un registro de horas
     if isinstance(registro_id, bool) or not isinstance(registro_id, int) or registro_id <= 0:
         return False
     if isinstance(aprobado, bool) or aprobado not in (0, 1):
@@ -162,7 +161,7 @@ def aprobar_registro_tiempo(registro_id: int, aprobado: int = 1) -> bool:
 
 
 def eliminar_registro_tiempo(registro_id: int) -> bool:
-    """Elimina un registro de tiempo por su ID."""
+    #Elimina un registro de tiempo por su ID
     if isinstance(registro_id, bool) or not isinstance(registro_id, int) or registro_id <= 0:
         return False
 

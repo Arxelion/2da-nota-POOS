@@ -4,7 +4,7 @@ from Clases.registro_tiempo import RegistroTiempo
 
 
 class Gerente(Empleado):
-    """Subclase de Empleado con bono gerencial y capacidad de aprobar registros."""
+    #Subclase de Empleado con bono gerencial y capacidad de aprobar registros
 
     def __init__(
         self,
@@ -32,11 +32,11 @@ class Gerente(Empleado):
         return True
 
     def obtenerSalario(self) -> float:
-        """Retorna el salario base más el bono gerencial."""
+        #Retorna el salario base más el bono gerencial
         return super().obtenerSalario() + self.__bonoGerencial
 
     def aprobarRegistro(self, registro: RegistroTiempo) -> bool:
-        """Aprueba un registro de tiempo si es una instancia válida."""
+        #Aprueba un registro de tiempo si es una instancia válida
         if not isinstance(registro, RegistroTiempo):
             raise TypeError("Debe proporcionar una instancia de RegistroTiempo.")
         if not registro.validar():

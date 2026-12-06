@@ -5,7 +5,7 @@ from Clases.registro_tiempo import RegistroTiempo
 
 
 class Empleado(Persona):
-    """Representa a un empleado contratado en EcoTech Solutions."""
+    #Representa a un empleado contratado en EcoTech Solutions
 
     def __init__(
         self,
@@ -34,7 +34,7 @@ class Empleado(Persona):
 
     @property
     def proyectos(self) -> list:
-        """Lista de proyectos asignados (usada por Proyecto.asignarEmpleado)."""
+        #Lista de proyectos asignados (usada por Proyecto.asignarEmpleado)
         return self.__proyectos
 
     @property
@@ -42,7 +42,7 @@ class Empleado(Persona):
         return list(self.__registros_tiempo)
 
     def validarDatos(self) -> bool:
-        """Valida datos heredados, fecha de contrato y rango de salario de la BD."""
+        #Valida datos heredados, fecha de contrato y rango de salario de la BD
         if not super().validarDatos():
             return False
         if not isinstance(self.__fechaInicioContrato, date):
@@ -58,11 +58,11 @@ class Empleado(Persona):
         return self.__departamento
 
     def _setDepartamento(self, dep) -> None:
-        """Setter interno invocado por Departamento para mantener consistencia bidireccional."""
+        #Setter interno invocado por Departamento para mantener consistencia bidireccional
         self.__departamento = dep
 
     def asignarDepartamento(self, dep) -> None:
-        """Asigna al empleado a un departamento usando la lógica del departamento si existe."""
+        #Asigna al empleado a un departamento usando la lógica del departamento si existe
         if dep is None:
             if self.__departamento is not None:
                 self.__departamento.quitarEmpleado(self)
@@ -79,7 +79,7 @@ class Empleado(Persona):
         descripcion: str,
         proyecto=None,
     ) -> RegistroTiempo:
-        """Crea, valida y agrega un registro de tiempo para el empleado."""
+        #Crea, valida y agrega un registro de tiempo para el empleado
         registro = RegistroTiempo(
             fecha=fecha,
             horas=horas,

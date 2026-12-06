@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 
 class Informe(ABC):
-    """Clase base abstracta para la generación y exportación de informes."""
+    #Clase base abstracta para la generación y exportación de informes
 
     def __init__(
         self,
@@ -26,7 +26,7 @@ class Informe(ABC):
         return self._titulo
 
     def _construir_filas_base(self) -> list[list[str]]:
-        """Construye la tabla unificada [Categoría, Detalle] a partir de las entidades."""
+        #Construye la tabla unificada [Categoría, Detalle] a partir de las entidades
         filas: list[list[str]] = []
         for dep in self._departamentos:
             filas.append(["Departamento", str(dep)])

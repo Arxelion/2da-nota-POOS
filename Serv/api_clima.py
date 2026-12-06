@@ -8,7 +8,7 @@ TIMEOUT_SEGUNDOS = 5
 URL_CLIMA="https://api.openweathermap.org/data/2.5/weather"
 
 def obtener_clima_ciudad(ciudad: str) -> dict | None:
-    """Consulta temperatura, humedad y estado del clima para una ciudad."""
+    #Consulta temperatura, humedad y estado del clima para una ciudad
 
     if not isinstance(ciudad, str) or not ciudad.strip():
         print("[Aviso] Debes ingresar un nombre de ciudad válido.")

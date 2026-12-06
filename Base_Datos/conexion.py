@@ -3,24 +3,18 @@ import os
 import sqlite3
 from pathlib import Path
 
-# Ruta absoluta hacia 'conexion.db' dentro de la carpeta Base_Datos/.
-# Evita que el archivo .db se cree en otro directorio si ejecutan scripts desde distintas rutas.
+#Guarda la base de datos siempre en Base_Datos
 RUTA_BD = Path(__file__).resolve().parent / "conexion.db"
 
 
 def _generar_hash_semilla(password: str) -> str:
-    """Genera un hash PBKDF2-HMAC-SHA256 con salt aleatorio.
-
-    El formato resultante es 'salt_hex:hash_hex', compatible con
-    ServicioCifrado.verificar_password().
-    """
+    """Genera un hash PBKDF2-HMAC-SHA256 con salt aleatorio"""
     salt = os.urandom(16)
     hash_bytes = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 100_000)
     return f"{salt.hex()}:{hash_bytes.hex()}"
 
 
 def obtener_conexion() -> sqlite3.Connection:
-    """Crea y configura una conexión segura hacia SQLite."""
     conexion = sqlite3.connect(RUTA_BD, timeout=10.0)
     conexion.execute("PRAGMA foreign_keys = ON;")
     conexion.execute("PRAGMA journal_mode = WAL;")
@@ -32,14 +26,13 @@ def obtener_conexion() -> sqlite3.Connection:
 
 
 def inicializar_bd() -> bool:
-    """Crea las tablas del sistema con restricciones de longitud/seguridad y datos semilla."""
     sql_esquema = """
     PRAGMA foreign_keys = ON;
 
     -- 1. roles
     CREATE TABLE IF NOT EXISTS roles (
-        id       INTEGER PRIMARY KEY AUTOINCREMENT,
-        nombre   TEXT NOT NULL UNIQUE
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL UNIQUE
             CHECK (typeof(nombre) = 'text' AND length(trim(nombre)) BETWEEN 2 AND 40),
         permisos TEXT NOT NULL
             CHECK (typeof(permisos) = 'text' AND length(trim(permisos)) BETWEEN 1 AND 300)
@@ -47,8 +40,8 @@ def inicializar_bd() -> bool:
 
     -- 2. departamentos
     CREATE TABLE IF NOT EXISTS departamentos (
-        id         INTEGER PRIMARY KEY AUTOINCREMENT,
-        nombre     TEXT NOT NULL UNIQUE
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL UNIQUE
             CHECK (typeof(nombre) = 'text' AND length(trim(nombre)) BETWEEN 2 AND 60),
         gerente_id INTEGER NULL,
         FOREIGN KEY (gerente_id) REFERENCES empleados (id)
@@ -56,23 +49,23 @@ def inicializar_bd() -> bool:
             ON DELETE SET NULL
     );
 
-    -- 3. empleados (fecha en formato chileno DD-MM-YYYY)
+    -- 3. empleados 
     CREATE TABLE IF NOT EXISTS empleados (
-        id                    INTEGER PRIMARY KEY AUTOINCREMENT,
-        nombre                TEXT NOT NULL
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL
             CHECK (typeof(nombre) = 'text' AND length(trim(nombre)) BETWEEN 2 AND 100),
-        direccion_cifrada     TEXT NOT NULL
+        direccion_cifrada TEXT NOT NULL
             CHECK (typeof(direccion_cifrada) = 'text' AND length(direccion_cifrada) BETWEEN 1 AND 500),
-        telefono_cifrado      TEXT NOT NULL
+        telefono_cifrado TEXT NOT NULL
             CHECK (typeof(telefono_cifrado) = 'text' AND length(telefono_cifrado) BETWEEN 1 AND 500),
-        email_cifrado         TEXT NOT NULL
+        email_cifrado TEXT NOT NULL
             CHECK (typeof(email_cifrado) = 'text' AND length(email_cifrado) BETWEEN 1 AND 500),
         fecha_inicio_contrato TEXT NOT NULL
             CHECK (typeof(fecha_inicio_contrato) = 'text' AND fecha_inicio_contrato GLOB '[0-3][0-9]-[0-1][0-9]-[0-9][0-9][0-9][0-9]'),
-        salario               REAL NOT NULL CHECK (typeof(salario) IN ('integer', 'real') AND salario >= 0 AND salario <= 1000000000),
-        es_gerente            INTEGER NOT NULL DEFAULT 0 CHECK (es_gerente IN (0, 1)),
-        bono_gerencial        REAL NOT NULL DEFAULT 0 CHECK (typeof(bono_gerencial) IN ('integer', 'real') AND bono_gerencial >= 0 AND bono_gerencial <= 1000000000),
-        departamento_id       INTEGER NULL,
+        salario REAL NOT NULL CHECK (typeof(salario) IN ('integer', 'real') AND salario >= 0 AND salario <= 1000000000),
+        es_gerente INTEGER NOT NULL DEFAULT 0 CHECK (es_gerente IN (0, 1)),
+        bono_gerencial REAL NOT NULL DEFAULT 0 CHECK (typeof(bono_gerencial) IN ('integer', 'real') AND bono_gerencial >= 0 AND bono_gerencial <= 1000000000),
+        departamento_id INTEGER NULL,
         FOREIGN KEY (departamento_id) REFERENCES departamentos (id)
             ON UPDATE CASCADE
             ON DELETE SET NULL
@@ -83,13 +76,13 @@ def inicializar_bd() -> bool:
 
     -- 4. usuarios
     CREATE TABLE IF NOT EXISTS usuarios (
-        id            INTEGER PRIMARY KEY AUTOINCREMENT,
-        username      TEXT NOT NULL UNIQUE
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE
             CHECK (typeof(username) = 'text' AND length(trim(username)) BETWEEN 3 AND 30),
         password_hash TEXT NOT NULL
             CHECK (typeof(password_hash) = 'text' AND length(password_hash) BETWEEN 10 AND 256),
-        empleado_id   INTEGER NOT NULL UNIQUE,
-        rol_id        INTEGER NOT NULL,
+        empleado_id INTEGER NOT NULL UNIQUE,
+        rol_id INTEGER NOT NULL,
         FOREIGN KEY (empleado_id) REFERENCES empleados (id)
             ON UPDATE CASCADE
             ON DELETE CASCADE,
@@ -98,14 +91,14 @@ def inicializar_bd() -> bool:
             ON DELETE RESTRICT
     );
 
-    -- 5. proyectos (fecha_inicio en formato chileno DD-MM-YYYY)
+    -- 5. proyectos 
     CREATE TABLE IF NOT EXISTS proyectos (
-        id               INTEGER PRIMARY KEY AUTOINCREMENT,
-        nombre           TEXT NOT NULL
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nombre TEXT NOT NULL
             CHECK (typeof(nombre) = 'text' AND length(trim(nombre)) BETWEEN 2 AND 100),
-        descripcion      TEXT NULL
+        descripcion TEXT NULL
             CHECK (descripcion IS NULL OR (typeof(descripcion) = 'text' AND length(descripcion) <= 500)),
-        fecha_inicio     TEXT NOT NULL
+        fecha_inicio TEXT NOT NULL
             CHECK (typeof(fecha_inicio) = 'text' AND fecha_inicio GLOB '[0-3][0-9]-[0-1][0-9]-[0-9][0-9][0-9][0-9]'),
         ciudad_ubicacion TEXT NULL
             CHECK (ciudad_ubicacion IS NULL OR (typeof(ciudad_ubicacion) = 'text' AND length(ciudad_ubicacion) <= 80))
@@ -113,7 +106,7 @@ def inicializar_bd() -> bool:
 
     CREATE INDEX IF NOT EXISTS idx_proyectos_nombre ON proyectos (nombre);
 
-    -- 6. empleado_proyecto (relación N:M)
+    -- 6. empleado_proyecto 
     CREATE TABLE IF NOT EXISTS empleado_proyecto (
         empleado_id INTEGER NOT NULL,
         proyecto_id INTEGER NOT NULL,
@@ -126,18 +119,18 @@ def inicializar_bd() -> bool:
             ON DELETE CASCADE
     );
 
-    -- 7. registros_tiempo (fecha en formato chileno DD-MM-YYYY)
+    -- 7. registros_tiempo 
     CREATE TABLE IF NOT EXISTS registros_tiempo (
-        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
         empleado_id INTEGER NOT NULL,
         proyecto_id INTEGER NOT NULL,
-        fecha       TEXT NOT NULL
+        fecha TEXT NOT NULL
             CHECK (typeof(fecha) = 'text' AND fecha GLOB '[0-3][0-9]-[0-1][0-9]-[0-9][0-9][0-9][0-9]'),
-        horas       REAL NOT NULL
+        horas REAL NOT NULL
             CHECK (typeof(horas) IN ('integer', 'real') AND horas >= 0.5 AND horas <= 24),
         descripcion TEXT NOT NULL
             CHECK (typeof(descripcion) = 'text' AND length(trim(descripcion)) BETWEEN 3 AND 400),
-        aprobado    INTEGER NOT NULL DEFAULT 0 CHECK (aprobado IN (0, 1)),
+        aprobado INTEGER NOT NULL DEFAULT 0 CHECK (aprobado IN (0, 1)),
         FOREIGN KEY (empleado_id) REFERENCES empleados (id)
             ON UPDATE CASCADE
             ON DELETE CASCADE,

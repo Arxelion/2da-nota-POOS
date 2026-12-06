@@ -32,12 +32,12 @@ class Persona(ABC):
         return self.__email
 
     def obtenerNombre(self) -> str:
-        """Método compatible con Departamento y otras clases del diagrama."""
+        #Método compatible con Departamento y otras clases del diagrama
         return self.__nombre
 
     @abstractmethod
     def validarDatos(self) -> bool:
-        """Valida los datos personales básicos alineados con la BD."""
+        #Valida los datos personales básicos alineados con la BD
         if not isinstance(self.__nombre, str) or not (2 <= len(self.__nombre.strip()) <= 100):
             return False
         if not isinstance(self.__direccion, str) or not self.__direccion.strip():

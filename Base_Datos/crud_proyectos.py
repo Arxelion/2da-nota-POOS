@@ -2,14 +2,13 @@ from datetime import datetime
 import sqlite3
 from Base_Datos.conexion import obtener_conexion
 
-# Límites alineados con Base_Datos/conexion.py
 MAX_NOMBRE_PROYECTO = 100
 MAX_DESCRIPCION = 500
 MAX_CIUDAD = 80
 
 
 def _validar_fecha_cl(fecha: str) -> bool:
-    """Verifica que la fecha cumpla con el formato chileno DD-MM-YYYY."""
+    #Verifica que la fecha cumpla con el formato chileno DD-MM-YYYY
     if not isinstance(fecha, str):
         return False
     texto = fecha.strip()
@@ -28,7 +27,7 @@ def crear_proyecto(
     descripcion: str | None = None,
     ciudad_ubicacion: str | None = None,
 ) -> int | None:
-    """Crea un proyecto validando longitudes de texto y formato de fecha."""
+    #Crea un proyecto validando longitudes de texto y formato de fecha
     if not isinstance(nombre, str) or not (2 <= len(nombre.strip()) <= MAX_NOMBRE_PROYECTO):
         print(f"[Aviso] El nombre del proyecto debe tener entre 2 y {MAX_NOMBRE_PROYECTO} caracteres.")
         return None
@@ -81,7 +80,7 @@ def crear_proyecto(
 
 
 def listar_proyectos() -> list[dict]:
-    """Retorna todos los proyectos junto con la cantidad de empleados asignados."""
+    #Retorna todos los proyectos junto con la cantidad de empleados asignados
     conexion = None
     try:
         conexion = obtener_conexion()
@@ -108,7 +107,7 @@ def listar_proyectos() -> list[dict]:
 
 
 def obtener_proyecto_por_id(proyecto_id: int) -> dict | None:
-    """Busca un proyecto por su ID."""
+    #Busca un proyecto por su ID
     if isinstance(proyecto_id, bool) or not isinstance(proyecto_id, int) or proyecto_id <= 0:
         return None
 
@@ -129,7 +128,7 @@ def obtener_proyecto_por_id(proyecto_id: int) -> dict | None:
 
 
 def asignar_empleado_a_proyecto(empleado_id: int, proyecto_id: int) -> bool:
-    """Asigna un empleado a un proyecto en la tabla intermedia muchos-a-muchos."""
+    #Asigna un empleado a un proyecto en la tabla intermedia muchos-a-muchos
     if isinstance(empleado_id, bool) or not isinstance(empleado_id, int) or empleado_id <= 0:
         return False
     if isinstance(proyecto_id, bool) or not isinstance(proyecto_id, int) or proyecto_id <= 0:
@@ -165,7 +164,7 @@ def asignar_empleado_a_proyecto(empleado_id: int, proyecto_id: int) -> bool:
 
 
 def desasignar_empleado_de_proyecto(empleado_id: int, proyecto_id: int) -> bool:
-    """Quita la asignación de un empleado a un proyecto."""
+    #Quita la asignación de un empleado a un proyecto
     if isinstance(empleado_id, bool) or not isinstance(empleado_id, int) or empleado_id <= 0:
         return False
     if isinstance(proyecto_id, bool) or not isinstance(proyecto_id, int) or proyecto_id <= 0:
@@ -193,7 +192,7 @@ def desasignar_empleado_de_proyecto(empleado_id: int, proyecto_id: int) -> bool:
 
 
 def listar_empleados_de_proyecto(proyecto_id: int) -> list[dict]:
-    """Lista los empleados asignados a un proyecto específico."""
+    #Lista los empleados asignados a un proyecto específico
     if isinstance(proyecto_id, bool) or not isinstance(proyecto_id, int) or proyecto_id <= 0:
         return []
 
@@ -222,7 +221,7 @@ def listar_empleados_de_proyecto(proyecto_id: int) -> list[dict]:
 
 
 def eliminar_proyecto(proyecto_id: int) -> bool:
-    """Elimina un proyecto si no tiene registros de tiempo asociados."""
+    #Elimina un proyecto si no tiene registros de tiempo asociados
     if isinstance(proyecto_id, bool) or not isinstance(proyecto_id, int) or proyecto_id <= 0:
         return False
 

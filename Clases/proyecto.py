@@ -4,7 +4,7 @@ from Clases.empleado import Empleado
 
 
 class Proyecto:
-    """Representa un proyecto de EcoTech Solutions y sus empleados asignados."""
+    #Representa un proyecto de EcoTech Solutions y sus empleados asignados
 
     def __init__(
         self,
@@ -55,7 +55,7 @@ class Proyecto:
         return list(self.__empleados)
 
     def asignarEmpleado(self, emp: Empleado) -> None:
-        """Asigna un empleado al proyecto manteniendo la relación bidireccional."""
+        #Asigna un empleado al proyecto manteniendo la relación bidireccional
         if not isinstance(emp, Empleado):
             raise TypeError("Debe proporcionar una instancia de Empleado.")
         if emp not in self.__empleados:
@@ -64,7 +64,7 @@ class Proyecto:
                 emp.proyectos.append(self)
 
     def desasignarEmpleado(self, emp: Empleado) -> None:
-        """Quita la asignación de un empleado al proyecto."""
+        #Quita la asignación de un empleado al proyecto
         if emp in self.__empleados:
             self.__empleados.remove(emp)
             if self in emp.proyectos:

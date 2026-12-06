@@ -24,12 +24,10 @@ from Serv.api_clima import obtener_clima_ciudad
 from Serv.api_divisas import convertir_salario, obtener_valor_moneda
 
 
-# ---------------------------------------------------------------------------
-# Utilidades de entrada y seguridad
-# ---------------------------------------------------------------------------
 
+#Utilidades de entrada y seguridad
 def _descifrar_seguro(cifrado: ServicioCifrado, texto: str) -> str:
-    """Descifra un token Fernet; si el dato semilla no estaba cifrado, lo devuelve tal cual."""
+    #Descifra un token Fernet; si el dato semilla no estaba cifrado, lo devuelve tal cual
     try:
         return cifrado.descifrar(texto)
     except ValueError:
@@ -37,7 +35,7 @@ def _descifrar_seguro(cifrado: ServicioCifrado, texto: str) -> str:
 
 
 def _parsear_fecha_cl(fecha_str: str) -> date:
-    """Convierte una fecha DD-MM-YYYY desde SQLite a datetime.date."""
+    #Convierte una fecha DD-MM-YYYY desde SQLite a datetime.date
     return datetime.strptime(fecha_str, "%d-%m-%Y").date()
 
 
@@ -72,7 +70,7 @@ def _leer_flotante(mensaje: str, minimo: float = 0.0, permitir_vacio: bool = Fal
 
 
 def _leer_fecha_cl(mensaje: str) -> str:
-    """Solicita una fecha válida en formato chileno DD-MM-YYYY."""
+    #Solicita una fecha válida DD-MM-YYYY
     while True:
         valor = input(mensaje).strip()
         try:
@@ -86,12 +84,11 @@ def _pausa() -> None:
     input("\nPresiona Enter para continuar...")
 
 
-# ---------------------------------------------------------------------------
+
 # Autenticación
-# ---------------------------------------------------------------------------
 
 def iniciar_sesion(cifrado: ServicioCifrado) -> Usuario | None:
-    """Solicita credenciales, verifica el hash PBKDF2 y devuelve la instancia Usuario."""
+    #Solicita credenciales, verifica el hash PBKDF2 y devuelve la instancia Usuario
     print("\n" + "=" * 50)
     print("       ECOTECH SOLUTIONS - INICIO DE SESIÓN")
     print("=" * 50)
@@ -162,10 +159,7 @@ def iniciar_sesion(cifrado: ServicioCifrado) -> Usuario | None:
     print("\nDemasiados intentos fallidos. Cerrando sistema.")
     return None
 
-
-# ---------------------------------------------------------------------------
 # Módulo 1: Empleados y Gerentes
-# ---------------------------------------------------------------------------
 
 def menu_empleados(cifrado: ServicioCifrado) -> None:
     while True:
@@ -258,10 +252,7 @@ def menu_empleados(cifrado: ServicioCifrado) -> None:
         elif op == "0":
             break
 
-
-# ---------------------------------------------------------------------------
 # Módulo 2: Departamentos
-# ---------------------------------------------------------------------------
 
 def menu_departamentos() -> None:
     while True:
@@ -311,10 +302,7 @@ def menu_departamentos() -> None:
         elif op == "0":
             break
 
-
-# ---------------------------------------------------------------------------
 # Módulo 3: Proyectos
-# ---------------------------------------------------------------------------
 
 def menu_proyectos(usuario: Usuario) -> None:
     es_gestion = usuario.rol.nombre in ("Administrador", "Gerente")
@@ -380,10 +368,7 @@ def menu_proyectos(usuario: Usuario) -> None:
         elif op == "0":
             break
 
-
-# ---------------------------------------------------------------------------
 # Módulo 4: Registros de Tiempo
-# ---------------------------------------------------------------------------
 
 def menu_registros(usuario: Usuario) -> None:
     puede_aprobar = usuario.rol.nombre in ("Administrador", "Gerente")
@@ -446,9 +431,7 @@ def menu_registros(usuario: Usuario) -> None:
             break
 
 
-# ---------------------------------------------------------------------------
-# Módulo 5: Consultas Externas (APIs Clima y Divisas)
-# ---------------------------------------------------------------------------
+# Módulo 5: Consultas Externas (APIs Clima y Divisas
 
 def menu_consultas_externas() -> None:
     while True:
@@ -512,10 +495,7 @@ def menu_consultas_externas() -> None:
         elif op == "0":
             break
 
-
-# ---------------------------------------------------------------------------
 # Módulo 6: Informes (Excel / PDF)
-# ---------------------------------------------------------------------------
 
 def _construir_objetos_dominio(cifrado: ServicioCifrado):
     """Instancia objetos del dominio desde SQLite para generar reportes consistentes."""
@@ -617,9 +597,7 @@ def menu_informes(cifrado: ServicioCifrado) -> None:
             break
 
 
-# ---------------------------------------------------------------------------
 # Módulo 7: Usuarios y Roles (solo Administrador)
-# ---------------------------------------------------------------------------
 
 def menu_usuarios() -> None:
     while True:
@@ -675,9 +653,7 @@ def menu_usuarios() -> None:
             break
 
 
-# ---------------------------------------------------------------------------
 # Punto de entrada principal
-# ---------------------------------------------------------------------------
 
 def main() -> None:
     if not inicializar_bd():

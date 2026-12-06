@@ -12,7 +12,7 @@ MAX_HASH = 256
 
 
 class Usuario:
-    """Representa una cuenta de acceso vinculada a un Empleado y un Rol."""
+    #Representa una cuenta de acceso vinculada a un Empleado y un Rol
 
     def __init__(
         self,
@@ -22,7 +22,7 @@ class Usuario:
         rol: Rol,
         id: int | None = None,
     ):
-        # Validación de username (mismas reglas que la tabla usuarios)
+        #Validación de username 
         if not isinstance(username, str):
             raise TypeError("El username debe ser un texto.")
         username_limpio = username.strip()
@@ -31,11 +31,11 @@ class Usuario:
         if not PATRON_USERNAME.match(username_limpio):
             raise ValueError("El username solo puede contener letras, números, '.', '_' o '-'.")
 
-        # Validación básica del hash almacenado (formato salt_hex:hash_hex)
+        #Validación básica del hash almacenado (formato salt_hex:hash_hex)
         if not isinstance(passwordHash, str) or ":" not in passwordHash or not (MIN_HASH <= len(passwordHash) <= MAX_HASH):
             raise ValueError("El passwordHash no tiene un formato válido (esperado: salt_hex:hash_hex).")
 
-        # Validación de tipos para mantener integridad del modelo
+        #Validación de tipos para mantener integridad del modelo
         if not isinstance(empleado, Empleado):
             raise TypeError("El atributo empleado debe ser una instancia de Empleado.")
         if not isinstance(rol, Rol):
@@ -68,17 +68,17 @@ class Usuario:
         return self.__rol
 
     def autenticarContrasena(self, password: str) -> bool:
-        """Verifica la contraseña usando PBKDF2-HMAC-SHA256 con comparación segura."""
+        #Verifica la contraseña usando PBKDF2-HMAC-SHA256 con comparación segura
         return ServicioCifrado.verificar_password(password, self.__passwordHash)
 
     def actualizarPasswordHash(self, nuevo_hash: str) -> None:
-        """Actualiza el hash de contraseña validando su formato antes de guardarlo."""
+        #Actualiza el hash de contraseña validando su formato antes de guardarlo
         if not isinstance(nuevo_hash, str) or ":" not in nuevo_hash or not (MIN_HASH <= len(nuevo_hash) <= MAX_HASH):
             raise ValueError("El nuevo passwordHash no tiene un formato válido.")
         self.__passwordHash = nuevo_hash
 
     def tienePermiso(self, modulo: str) -> bool:
-        """Consulta si el rol asignado al usuario permite acceder al módulo."""
+        #Consulta si el rol asignado al usuario permite acceder al módulo
         return self.__rol.tienePermiso(modulo)
 
     def __str__(self) -> str:
