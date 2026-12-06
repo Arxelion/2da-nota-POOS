@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from getpass import getpass
 from pathlib import Path
 
@@ -36,6 +36,11 @@ def _descifrar_seguro(cifrado: ServicioCifrado, texto: str) -> str:
         return texto
 
 
+def _parsear_fecha_cl(fecha_str: str) -> date:
+    """Convierte una fecha DD-MM-YYYY desde SQLite a datetime.date."""
+    return datetime.strptime(fecha_str, "%d-%m-%Y").date()
+
+
 def _leer_entero(mensaje: str, permitir_vacio: bool = False) -> int | None:
     while True:
         valor = input(mensaje).strip()
@@ -66,14 +71,15 @@ def _leer_flotante(mensaje: str, minimo: float = 0.0, permitir_vacio: bool = Fal
             print("[Aviso] Debes ingresar un número válido.")
 
 
-def _leer_fecha_iso(mensaje: str) -> str:
+def _leer_fecha_cl(mensaje: str) -> str:
+    """Solicita una fecha válida en formato chileno DD-MM-YYYY."""
     while True:
         valor = input(mensaje).strip()
         try:
-            date.fromisoformat(valor)
-            return valor
+            fecha_obj = datetime.strptime(valor, "%d-%m-%Y")
+            return fecha_obj.strftime("%d-%m-%Y")
         except ValueError:
-            print("[Aviso] Formato inválido. Usa YYYY-MM-DD (ejemplo: 2026-12-06).")
+            print("[Aviso] Formato inválido. Usa DD-MM-YYYY (ejemplo: 06-12-2026).")
 
 
 def _pausa() -> None:
@@ -112,7 +118,7 @@ def iniciar_sesion(cifrado: ServicioCifrado) -> Usuario | None:
             id=datos_usr["rol_id"],
         )
 
-        fecha_contrato = date.fromisoformat(datos_emp["fecha_inicio_contrato"])
+        fecha_contrato = _parsear_fecha_cl(datos_emp["fecha_inicio_contrato"])
         direccion = _descifrar_seguro(cifrado, datos_emp["direccion_cifrada"])
         telefono = _descifrar_seguro(cifrado, datos_emp["telefono_cifrado"])
         email = _descifrar_seguro(cifrado, datos_emp["email_cifrado"])
@@ -182,6 +188,7 @@ def menu_empleados(cifrado: ServicioCifrado) -> None:
                 tel = _descifrar_seguro(cifrado, e["telefono_cifrado"])
                 print(
                     f"[{e['id']}] {e['nombre']} ({tipo}) | Depto: {depto} "
+                    f"| Contrato: {e['fecha_inicio_contrato']} "
                     f"| Salario: ${e['salario']:,.0f} | Bono: ${e['bono_gerencial']:,.0f} "
                     f"| Tel: {tel} | Email: {email}"
                 )
@@ -192,7 +199,7 @@ def menu_empleados(cifrado: ServicioCifrado) -> None:
             direccion = input("Dirección: ").strip()
             telefono = input("Teléfono: ").strip()
             email = input("Email: ").strip()
-            fecha_str = _leer_fecha_iso("Fecha inicio contrato (YYYY-MM-DD): ")
+            fecha_str = _leer_fecha_cl("Fecha inicio contrato (DD-MM-YYYY): ")
             salario = _leer_flotante("Salario base (CLP): ", minimo=0.0)
             es_ger_txt = input("¿Es gerente? (s/n): ").strip().lower()
             es_gerente = 1 if es_ger_txt == "s" else 0
@@ -346,7 +353,7 @@ def menu_proyectos(usuario: Usuario) -> None:
 
         elif op == "3" and es_gestion:
             nombre = input("Nombre del proyecto: ").strip()
-            fecha_ini = _leer_fecha_iso("Fecha de inicio (YYYY-MM-DD): ")
+            fecha_ini = _leer_fecha_cl("Fecha de inicio (DD-MM-YYYY): ")
             desc = input("Descripción (Enter para omitir): ").strip() or None
             ciudad = input("Ciudad de ubicación (Enter para omitir): ").strip() or None
             nuevo_id = crud_proyectos.crear_proyecto(nombre, fecha_ini, desc, ciudad)
@@ -401,7 +408,7 @@ def menu_registros(usuario: Usuario) -> None:
                     emp_id = otro_id
 
             proy_id = _leer_entero("ID del proyecto: ")
-            fecha = _leer_fecha_iso("Fecha (YYYY-MM-DD): ")
+            fecha = _leer_fecha_cl("Fecha (DD-MM-YYYY): ")
             horas = _leer_flotante("Horas trabajadas (0.5 a 24): ", minimo=0.5)
             desc = input("Descripción de tareas: ").strip()
             reg_id = crud_registros.registrar_horas(emp_id, proy_id, fecha, horas or 0.5, desc)
@@ -518,7 +525,7 @@ def _construir_objetos_dominio(cifrado: ServicioCifrado):
 
     emps_map: dict[int, Empleado] = {}
     for e in crud_empleados.listar_empleados():
-        fecha_c = date.fromisoformat(e["fecha_inicio_contrato"])
+        fecha_c = _parsear_fecha_cl(e["fecha_inicio_contrato"])
         dir_txt = _descifrar_seguro(cifrado, e["direccion_cifrada"])
         tel_txt = _descifrar_seguro(cifrado, e["telefono_cifrado"])
         mail_txt = _descifrar_seguro(cifrado, e["email_cifrado"])
@@ -550,7 +557,7 @@ def _construir_objetos_dominio(cifrado: ServicioCifrado):
             id=p["id"],
             nombre=p["nombre"],
             descripcion=p["descripcion"],
-            fechaInicio=date.fromisoformat(p["fecha_inicio"]),
+            fechaInicio=_parsear_fecha_cl(p["fecha_inicio"]),
             ciudadUbicacion=p["ciudad_ubicacion"],
         )
         proys_map[p["id"]] = proy_obj
@@ -562,7 +569,7 @@ def _construir_objetos_dominio(cifrado: ServicioCifrado):
     for r in crud_registros.listar_registros_tiempo():
         registros_objs.append(
             RegistroTiempo(
-                fecha=date.fromisoformat(r["fecha"]),
+                fecha=_parsear_fecha_cl(r["fecha"]),
                 horas=r["horas"],
                 descripcion=r["descripcion"],
                 empleado=emps_map.get(r["empleado_id"]),
@@ -587,18 +594,19 @@ def menu_informes(cifrado: ServicioCifrado) -> None:
         op = input("Opción: ").strip()
 
         if op in ("1", "2"):
+            fecha_hoy = date.today().strftime("%d-%m-%Y")
             titulo = input("Título del informe (Enter para título por defecto): ").strip()
-            titulo = titulo or f"Informe General EcoTech Solutions ({date.today().isoformat()})"
+            titulo = titulo or f"Informe General EcoTech Solutions ({fecha_hoy})"
             emps, deptos, proys, regs = _construir_objetos_dominio(cifrado)
 
             if op == "1":
-                ruta = carpeta_reportes / f"informe_ecotech_{date.today().isoformat()}.xlsx"
+                ruta = carpeta_reportes / f"informe_ecotech_{fecha_hoy}.xlsx"
                 informe = InformeExcel(titulo, emps, deptos, proys, regs)
                 informe.generar()
                 informe.exportar(str(ruta))
                 print(f"Informe Excel generado en: {ruta}")
             else:
-                ruta = carpeta_reportes / f"informe_ecotech_{date.today().isoformat()}.pdf"
+                ruta = carpeta_reportes / f"informe_ecotech_{fecha_hoy}.pdf"
                 informe = InformePDF(titulo, emps, deptos, proys, regs)
                 informe.generar()
                 informe.exportar(str(ruta))

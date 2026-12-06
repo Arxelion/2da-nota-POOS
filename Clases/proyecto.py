@@ -73,6 +73,6 @@ class Proyecto:
     def __str__(self) -> str:
         ciudad = self.__ciudadUbicacion or "Sin ubicación"
         return (
-            f"Proyecto {self.__id} - {self.__nombre} | Inicio: {self.__fechaInicio.isoformat()} "
+            f"Proyecto {self.__id} - {self.__nombre} | Inicio: {self.__fechaInicio.strftime('%d-%m-%Y')} "
             f"| Ciudad: {ciudad} | Empleados: {len(self.__empleados)}"
         )

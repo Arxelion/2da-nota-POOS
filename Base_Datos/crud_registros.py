@@ -1,9 +1,6 @@
-import re
+from datetime import datetime
 import sqlite3
 from Base_Datos.conexion import obtener_conexion
-
-# Expresión regular para validar fechas YYYY-MM-DD
-PATRON_FECHA = re.compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 
 # Límites alineados con Base_Datos/conexion.py
 MIN_HORAS = 0.5
@@ -12,9 +9,18 @@ MIN_DESC = 3
 MAX_DESC = 400
 
 
-def _validar_fecha_iso(fecha: str) -> bool:
-    """Verifica que la fecha tenga formato YYYY-MM-DD."""
-    return isinstance(fecha, str) and bool(PATRON_FECHA.match(fecha.strip()))
+def _validar_fecha_cl(fecha: str) -> bool:
+    """Verifica que la fecha tenga formato chileno DD-MM-YYYY."""
+    if not isinstance(fecha, str):
+        return False
+    texto = fecha.strip()
+    if len(texto) != 10:
+        return False
+    try:
+        datetime.strptime(texto, "%d-%m-%Y")
+        return True
+    except ValueError:
+        return False
 
 
 def registrar_horas(
@@ -32,8 +38,8 @@ def registrar_horas(
         print("[Aviso] 'proyecto_id' debe ser un entero positivo.")
         return None
 
-    if not _validar_fecha_iso(fecha):
-        print("[Aviso] La fecha debe tener el formato YYYY-MM-DD.")
+    if not _validar_fecha_cl(fecha):
+        print("[Aviso] La fecha debe tener el formato DD-MM-YYYY.")
         return None
 
     if isinstance(horas, bool) or not isinstance(horas, (int, float)) or not (MIN_HORAS <= float(horas) <= MAX_HORAS):
@@ -48,7 +54,6 @@ def registrar_horas(
     try:
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        # Consulta parametrizada con '?' para prevenir inyección SQL
         cursor.execute(
             """
             INSERT INTO registros_tiempo (empleado_id, proyecto_id, fecha, horas, descripcion, aprobado)
@@ -79,7 +84,7 @@ def listar_registros_tiempo(
     proyecto_id: int | None = None,
     solo_pendientes: bool = False,
 ) -> list[dict]:
-    """Lista registros de tiempo con filtros opcionales usando parámetros seguros."""
+    """Lista registros de tiempo ordenados cronológicamente (DD-MM-YYYY) con filtros opcionales."""
     sql = """
         SELECT
             rt.*,
@@ -109,7 +114,8 @@ def listar_registros_tiempo(
     if solo_pendientes:
         sql += " AND rt.aprobado = 0"
 
-    sql += " ORDER BY rt.fecha DESC, rt.id DESC;"
+    # Ordena cronológicamente extrayendo YYYY, MM y DD desde DD-MM-YYYY
+    sql += " ORDER BY substr(rt.fecha, 7, 4) DESC, substr(rt.fecha, 4, 2) DESC, substr(rt.fecha, 1, 2) DESC, rt.id DESC;"
 
     conexion = None
     try:

@@ -65,4 +65,4 @@ class RegistroTiempo:
         emp = self.__empleado.obtenerNombre() if self.__empleado else "Sin empleado"
         proy = self.__proyecto.nombre if self.__proyecto else "Sin proyecto"
         estado = "Aprobado" if self.__aprobado else "Pendiente"
-        return f"{self.__fecha.isoformat()} | {emp} | {proy} | {self.__horas}h | {estado} | {self.__descripcion}"
+        return f"{self.__fecha.strftime('%d-%m-%Y')} | {emp} | {proy} | {self.__horas}h | {estado} | {self.__descripcion}"

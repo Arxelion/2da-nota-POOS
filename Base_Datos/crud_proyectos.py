@@ -1,9 +1,6 @@
-import re
+from datetime import datetime
 import sqlite3
 from Base_Datos.conexion import obtener_conexion
-
-# Expresión regular para validar fechas YYYY-MM-DD
-PATRON_FECHA = re.compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 
 # Límites alineados con Base_Datos/conexion.py
 MAX_NOMBRE_PROYECTO = 100
@@ -11,9 +8,18 @@ MAX_DESCRIPCION = 500
 MAX_CIUDAD = 80
 
 
-def _validar_fecha_iso(fecha: str) -> bool:
-    """Verifica que la fecha cumpla con el formato YYYY-MM-DD."""
-    return isinstance(fecha, str) and bool(PATRON_FECHA.match(fecha.strip()))
+def _validar_fecha_cl(fecha: str) -> bool:
+    """Verifica que la fecha cumpla con el formato chileno DD-MM-YYYY."""
+    if not isinstance(fecha, str):
+        return False
+    texto = fecha.strip()
+    if len(texto) != 10:
+        return False
+    try:
+        datetime.strptime(texto, "%d-%m-%Y")
+        return True
+    except ValueError:
+        return False
 
 
 def crear_proyecto(
@@ -27,11 +33,10 @@ def crear_proyecto(
         print(f"[Aviso] El nombre del proyecto debe tener entre 2 y {MAX_NOMBRE_PROYECTO} caracteres.")
         return None
 
-    if not _validar_fecha_iso(fecha_inicio):
-        print("[Aviso] La fecha de inicio debe tener el formato YYYY-MM-DD.")
+    if not _validar_fecha_cl(fecha_inicio):
+        print("[Aviso] La fecha de inicio debe tener el formato DD-MM-YYYY.")
         return None
 
-    # Normalizamos descripción si viene con contenido; si está vacía o es None, queda en None
     desc_limpia = None
     if descripcion is not None:
         if not isinstance(descripcion, str) or len(descripcion) > MAX_DESCRIPCION:
@@ -39,7 +44,6 @@ def crear_proyecto(
             return None
         desc_limpia = descripcion.strip() if descripcion.strip() else None
 
-    # Normalizamos ciudad de ubicación dentro de su tope máximo
     ciudad_limpia = None
     if ciudad_ubicacion is not None:
         if not isinstance(ciudad_ubicacion, str) or len(ciudad_ubicacion.strip()) > MAX_CIUDAD:
@@ -51,7 +55,6 @@ def crear_proyecto(
     try:
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        # Consulta parametrizada con '?' para prevenir inyección SQL
         cursor.execute(
             """
             INSERT INTO proyectos (nombre, descripcion, fecha_inicio, ciudad_ubicacion)
@@ -232,7 +235,6 @@ def eliminar_proyecto(proyecto_id: int) -> bool:
         return cursor.rowcount > 0
 
     except sqlite3.IntegrityError:
-        # ON DELETE RESTRICT impide borrar proyectos con horas registradas
         if conexion is not None:
             conexion.rollback()
         print("[Error] No se puede eliminar el proyecto porque tiene registros de tiempo asociados.")

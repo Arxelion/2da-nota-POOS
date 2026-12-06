@@ -1,9 +1,6 @@
-import re
+from datetime import datetime
 import sqlite3
 from Base_Datos.conexion import obtener_conexion
-
-# Expresión regular para validar fechas en formato exacto YYYY-MM-DD
-PATRON_FECHA = re.compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
 
 # Límites alineados con las restricciones CHECK definidas en Base_Datos/conexion.py
 MAX_NOMBRE = 100
@@ -11,9 +8,18 @@ MAX_CIFRADO = 500
 MAX_MONTO = 1_000_000_000.0
 
 
-def _validar_fecha_iso(fecha: str) -> bool:
-    """Verifica que la fecha tenga formato YYYY-MM-DD y sea válida."""
-    return isinstance(fecha, str) and bool(PATRON_FECHA.match(fecha.strip()))
+def _validar_fecha_cl(fecha: str) -> bool:
+    """Verifica que la fecha tenga formato chileno DD-MM-YYYY y exista en el calendario."""
+    if not isinstance(fecha, str):
+        return False
+    texto = fecha.strip()
+    if len(texto) != 10:
+        return False
+    try:
+        datetime.strptime(texto, "%d-%m-%Y")
+        return True
+    except ValueError:
+        return False
 
 
 def _validar_texto_cifrado(valor: str) -> bool:
@@ -33,12 +39,10 @@ def crear_empleado(
     departamento_id: int | None = None,
 ) -> int | None:
     """Inserta un empleado validando tipos, rangos y longitudes antes de consultar SQLite."""
-    # Validamos nombre y su largo útil (entre 2 y 100 caracteres sin espacios extremos)
     if not isinstance(nombre, str) or not (2 <= len(nombre.strip()) <= MAX_NOMBRE):
         print(f"[Aviso] El nombre debe tener entre 2 y {MAX_NOMBRE} caracteres.")
         return None
 
-    # Validamos que los campos sensibles lleguen cifrados y dentro del límite de caracteres
     if not _validar_texto_cifrado(direccion_cifrada):
         print(f"[Aviso] La dirección cifrada debe tener entre 1 y {MAX_CIFRADO} caracteres.")
         return None
@@ -49,12 +53,10 @@ def crear_empleado(
         print(f"[Aviso] El email cifrado debe tener entre 1 y {MAX_CIFRADO} caracteres.")
         return None
 
-    # Validamos formato de fecha exigido por la tabla empleados
-    if not _validar_fecha_iso(fecha_inicio_contrato):
-        print("[Aviso] La fecha de inicio debe tener el formato YYYY-MM-DD.")
+    if not _validar_fecha_cl(fecha_inicio_contrato):
+        print("[Aviso] La fecha de inicio debe tener el formato DD-MM-YYYY.")
         return None
 
-    # Evitamos bool en Python (ya que isinstance(True, int) es True) y revisamos rango de salario
     if isinstance(salario, bool) or not isinstance(salario, (int, float)) or not (0 <= float(salario) <= MAX_MONTO):
         print(f"[Aviso] El salario debe ser un número entre 0 y {int(MAX_MONTO)}.")
         return None
@@ -71,14 +73,12 @@ def crear_empleado(
         print("[Aviso] 'departamento_id' debe ser un entero positivo o None.")
         return None
 
-    # Si el empleado no es gerente, su bono gerencial se fuerza a 0.0
     bono_final = float(bono_gerencial) if int(es_gerente) == 1 else 0.0
 
     conexion = None
     try:
         conexion = obtener_conexion()
         cursor = conexion.cursor()
-        # Consulta parametrizada con '?' para prevenir inyección SQL
         cursor.execute(
             """
             INSERT INTO empleados (
@@ -103,7 +103,6 @@ def crear_empleado(
         return cursor.lastrowid
 
     except sqlite3.IntegrityError:
-        # Se activa si falla una FK (ej. departamento_id inexistente) o un CHECK en SQLite
         if conexion is not None:
             conexion.rollback()
         print("[Error] No se pudo registrar el empleado (revisa departamento o restricciones).")
@@ -189,7 +188,6 @@ def actualizar_empleado(empleado_id: int, **campos) -> bool:
     if isinstance(empleado_id, bool) or not isinstance(empleado_id, int) or empleado_id <= 0 or not campos:
         return False
 
-    # Lista blanca estricta de columnas permitidas para evitar inyección en nombres de columna
     columnas_permitidas = {
         "nombre",
         "direccion_cifrada",
@@ -210,7 +208,6 @@ def actualizar_empleado(empleado_id: int, **campos) -> bool:
             print(f"[Aviso] Campo '{clave}' no permitido o inexistente.")
             continue
 
-        # Validaciones específicas según el campo que se quiera modificar
         if clave == "nombre":
             if not isinstance(valor, str) or not (2 <= len(valor.strip()) <= MAX_NOMBRE):
                 print(f"[Aviso] 'nombre' debe tener entre 2 y {MAX_NOMBRE} caracteres.")
@@ -221,8 +218,8 @@ def actualizar_empleado(empleado_id: int, **campos) -> bool:
                 print(f"[Aviso] '{clave}' debe tener entre 1 y {MAX_CIFRADO} caracteres.")
                 return False
         elif clave == "fecha_inicio_contrato":
-            if not _validar_fecha_iso(valor):
-                print("[Aviso] 'fecha_inicio_contrato' debe tener formato YYYY-MM-DD.")
+            if not _validar_fecha_cl(valor):
+                print("[Aviso] 'fecha_inicio_contrato' debe tener formato DD-MM-YYYY.")
                 return False
             valor = valor.strip()
         elif clave in ("salario", "bono_gerencial"):
