@@ -5,9 +5,9 @@
 **Evaluación:** Sumativa Unidad 2 y Unidad 3  
 
 ### Equipo de trabajo y distribución de módulos
-* **[Nombre Integrante 1]** *(Jefe de Grupo / Líder de Proyecto)*: Integración general en `main.py`, flujo de autenticación/menús por rol y consumo de servicios externos (`Serv/api_clima.py` y `Serv/api_divisas.py`).
-* **[Nombre Integrante 2]**: Diseño e implementación de la base de datos SQLite (`Base_Datos/conexion.py`) y operaciones CRUD con validaciones (`Base_Datos/crud_*.py`).
-* **[Nombre Integrante 3]**: Modelado e implementación de clases del dominio (`Clases/`), principios POO, cifrado/hashing (`servicio_cifrado.py`) y generación de informes (`informeExcel.py`, `informePDF.py`).
+* **Pablo Olivares Poblete** *(Jefe de Grupo / Líder de Proyecto)*: Integración general en `main.py`, flujo de autenticación/menús por rol y consumo de servicios externos (`Serv/api_clima.py` y `Serv/api_divisas.py`).
+* **Fabian Paz**: Diseño e implementación de la base de datos SQLite (`Base_Datos/conexion.py`) y operaciones CRUD con validaciones (`Base_Datos/crud_*.py`).
+* **Fernanda Brito**: Modelado e implementación de clases del dominio (`Clases/`), principios POO, cifrado/hashing (`servicio_cifrado.py`) y generación de informes (`informeExcel.py`, `informePDF.py`).
 
 ---
 
