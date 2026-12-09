@@ -20,8 +20,8 @@ from Clases.registro_tiempo import RegistroTiempo
 from Clases.rol import Rol
 from Clases.servicio_cifrado import ServicioCifrado
 from Clases.usuario import Usuario
-from Serv.api_clima import obtener_clima_ciudad
-from Serv.api_divisas import convertir_salario, obtener_valor_moneda
+from Servicio.api_clima import obtener_clima_ciudad
+from Servicio.api_divisas import convertir_salario, obtener_valor_moneda
 
 
 
