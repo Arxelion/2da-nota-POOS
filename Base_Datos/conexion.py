@@ -3,7 +3,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-#Guarda la base de datos siempre en Base_Datos
+# Guarda la base de datos siempre en Base_Datos
 RUTA_BD = Path(__file__).resolve().parent / "conexion.db"
 
 
@@ -181,7 +181,12 @@ def inicializar_bd() -> bool:
                 )
                 VALUES (?, ?, ?, ?, strftime('%d-%m-%Y', 'now', 'localtime'), 0, 0, 0);
                 """,
-                ("Administrador", "N/A", "N/A", "admin@ecotech.local"),
+                (
+                    "Administrador",
+                    hashlib.sha256("N/A".encode("utf-8")).hexdigest(),
+                    hashlib.sha256("N/A".encode("utf-8")).hexdigest(),
+                    hashlib.sha256("admin@ecotech.local".encode("utf-8")).hexdigest(),
+                ),
             )
             empleado_admin_id = cursor.lastrowid
             hash_admin = _generar_hash_semilla("trabajo2poo")

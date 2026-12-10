@@ -24,18 +24,9 @@ from Servicio.api_clima import obtener_clima_ciudad
 from Servicio.api_divisas import convertir_salario, obtener_valor_moneda
 
 
-
-#Utilidades de entrada y seguridad
-def _descifrar_seguro(cifrado: ServicioCifrado, texto: str) -> str:
-    #Descifra un token Fernet; si el dato semilla no estaba cifrado, lo devuelve tal cual
-    try:
-        return cifrado.descifrar(texto)
-    except ValueError:
-        return texto
-
-
+# Utilidades de entrada y validación
 def _parsear_fecha_cl(fecha_str: str) -> date:
-    #Convierte una fecha DD-MM-YYYY desde SQLite a datetime.date
+    # Convierte una fecha DD-MM-YYYY desde SQLite a datetime.date
     return datetime.strptime(fecha_str, "%d-%m-%Y").date()
 
 
@@ -70,7 +61,7 @@ def _leer_flotante(mensaje: str, minimo: float = 0.0, permitir_vacio: bool = Fal
 
 
 def _leer_fecha_cl(mensaje: str) -> str:
-    #Solicita una fecha válida DD-MM-YYYY
+    # Solicita una fecha válida DD-MM-YYYY
     while True:
         valor = input(mensaje).strip()
         try:
@@ -84,11 +75,9 @@ def _pausa() -> None:
     input("\nPresiona Enter para continuar...")
 
 
-
 # Autenticación
-
-def iniciar_sesion(cifrado: ServicioCifrado) -> Usuario | None:
-    #Solicita credenciales, verifica el hash PBKDF2 y devuelve la instancia Usuario
+def iniciar_sesion() -> Usuario | None:
+    # Solicita credenciales, verifica el hash PBKDF2 y devuelve la instancia Usuario
     print("\n" + "=" * 50)
     print("       ECOTECH SOLUTIONS - INICIO DE SESIÓN")
     print("=" * 50)
@@ -116,9 +105,9 @@ def iniciar_sesion(cifrado: ServicioCifrado) -> Usuario | None:
         )
 
         fecha_contrato = _parsear_fecha_cl(datos_emp["fecha_inicio_contrato"])
-        direccion = _descifrar_seguro(cifrado, datos_emp["direccion_cifrada"])
-        telefono = _descifrar_seguro(cifrado, datos_emp["telefono_cifrado"])
-        email = _descifrar_seguro(cifrado, datos_emp["email_cifrado"])
+        direccion = datos_emp["direccion_cifrada"]
+        telefono = datos_emp["telefono_cifrado"]
+        email = datos_emp["email_cifrado"]
 
         if datos_emp["es_gerente"] == 1:
             empleado_obj: Empleado = Gerente(
@@ -159,8 +148,8 @@ def iniciar_sesion(cifrado: ServicioCifrado) -> Usuario | None:
     print("\nDemasiados intentos fallidos. Cerrando sistema.")
     return None
 
-# Módulo 1: Empleados y Gerentes
 
+# Módulo 1: Empleados y Gerentes
 def menu_empleados(cifrado: ServicioCifrado) -> None:
     while True:
         print("\n--- GESTIÓN DE EMPLEADOS ---")
@@ -178,21 +167,29 @@ def menu_empleados(cifrado: ServicioCifrado) -> None:
             for e in empleados:
                 tipo = "Gerente" if e["es_gerente"] == 1 else "Empleado"
                 depto = e["departamento_nombre"] or "Sin departamento"
-                email = _descifrar_seguro(cifrado, e["email_cifrado"])
-                tel = _descifrar_seguro(cifrado, e["telefono_cifrado"])
+                email = e["email_cifrado"]
+                tel = e["telefono_cifrado"]
                 print(
                     f"[{e['id']}] {e['nombre']} ({tipo}) | Depto: {depto} "
                     f"| Contrato: {e['fecha_inicio_contrato']} "
                     f"| Salario: ${e['salario']:,.0f} | Bono: ${e['bono_gerencial']:,.0f} "
-                    f"| Tel: {tel} | Email: {email}"
+                    f"| Tel (SHA-256): {tel} | Email (SHA-256): {email}"
                 )
             _pausa()
 
         elif op == "2":
             nombre = input("Nombre completo: ").strip()
             direccion = input("Dirección: ").strip()
-            telefono = input("Teléfono: ").strip()
+            telefono = input("Teléfono (mín. 8 caracteres): ").strip()
             email = input("Email: ").strip()
+
+            if len(telefono) < 8:
+                print("[Aviso] El teléfono debe tener al menos 8 caracteres.")
+                continue
+            if "@" not in email or "." not in email:
+                print("[Aviso] Ingresa un email con formato válido.")
+                continue
+
             fecha_str = _leer_fecha_cl("Fecha inicio contrato (DD-MM-YYYY): ")
             salario = _leer_flotante("Salario base (CLP): ", minimo=0.0)
             es_ger_txt = input("¿Es gerente? (s/n): ").strip().lower()
@@ -205,18 +202,18 @@ def menu_empleados(cifrado: ServicioCifrado) -> None:
             depto_id = _leer_entero("ID departamento (Enter para dejar sin asignar): ", permitir_vacio=True)
 
             try:
-                dir_cif = cifrado.cifrar(direccion)
-                tel_cif = cifrado.cifrar(telefono)
-                email_cif = cifrado.cifrar(email)
+                dir_hash = cifrado.cifrar(direccion)
+                tel_hash = cifrado.cifrar(telefono)
+                email_hash = cifrado.cifrar(email)
             except ValueError as err:
                 print(f"[Aviso] {err}")
                 continue
 
             nuevo_id = crud_empleados.crear_empleado(
                 nombre=nombre,
-                direccion_cifrada=dir_cif,
-                telefono_cifrado=tel_cif,
-                email_cifrado=email_cif,
+                direccion_cifrada=dir_hash,
+                telefono_cifrado=tel_hash,
+                email_cifrado=email_hash,
                 fecha_inicio_contrato=fecha_str,
                 salario=salario or 0.0,
                 es_gerente=es_gerente,
@@ -252,8 +249,8 @@ def menu_empleados(cifrado: ServicioCifrado) -> None:
         elif op == "0":
             break
 
-# Módulo 2: Departamentos
 
+# Módulo 2: Departamentos
 def menu_departamentos() -> None:
     while True:
         print("\n--- GESTIÓN DE DEPARTAMENTOS ---")
@@ -302,8 +299,8 @@ def menu_departamentos() -> None:
         elif op == "0":
             break
 
-# Módulo 3: Proyectos
 
+# Módulo 3: Proyectos
 def menu_proyectos(usuario: Usuario) -> None:
     es_gestion = usuario.rol.nombre in ("Administrador", "Gerente")
     while True:
@@ -368,8 +365,8 @@ def menu_proyectos(usuario: Usuario) -> None:
         elif op == "0":
             break
 
-# Módulo 4: Registros de Tiempo
 
+# Módulo 4: Registros de Tiempo
 def menu_registros(usuario: Usuario) -> None:
     puede_aprobar = usuario.rol.nombre in ("Administrador", "Gerente")
     while True:
@@ -431,8 +428,7 @@ def menu_registros(usuario: Usuario) -> None:
             break
 
 
-# Módulo 5: Consultas Externas (APIs Clima y Divisas
-
+# Módulo 5: Consultas Externas (APIs Clima y Divisas)
 def menu_consultas_externas() -> None:
     while True:
         print("\n--- CONSULTAS EXTERNAS (APIs) ---")
@@ -495,9 +491,9 @@ def menu_consultas_externas() -> None:
         elif op == "0":
             break
 
-# Módulo 6: Informes (Excel / PDF)
 
-def _construir_objetos_dominio(cifrado: ServicioCifrado):
+# Módulo 6: Informes (Excel / PDF)
+def _construir_objetos_dominio():
     """Instancia objetos del dominio desde SQLite para generar reportes consistentes."""
     deptos_map: dict[int, Departamento] = {}
     for d in crud_departamentos.listar_departamentos():
@@ -506,9 +502,9 @@ def _construir_objetos_dominio(cifrado: ServicioCifrado):
     emps_map: dict[int, Empleado] = {}
     for e in crud_empleados.listar_empleados():
         fecha_c = _parsear_fecha_cl(e["fecha_inicio_contrato"])
-        dir_txt = _descifrar_seguro(cifrado, e["direccion_cifrada"])
-        tel_txt = _descifrar_seguro(cifrado, e["telefono_cifrado"])
-        mail_txt = _descifrar_seguro(cifrado, e["email_cifrado"])
+        dir_txt = e["direccion_cifrada"]
+        tel_txt = e["telefono_cifrado"]
+        mail_txt = e["email_cifrado"]
 
         if e["es_gerente"] == 1:
             emp_obj: Empleado = Gerente(
@@ -562,7 +558,7 @@ def _construir_objetos_dominio(cifrado: ServicioCifrado):
     return list(emps_map.values()), list(deptos_map.values()), list(proys_map.values()), registros_objs
 
 
-def menu_informes(cifrado: ServicioCifrado) -> None:
+def menu_informes() -> None:
     carpeta_reportes = Path(__file__).resolve().parent / "reportes"
     carpeta_reportes.mkdir(exist_ok=True)
 
@@ -577,7 +573,7 @@ def menu_informes(cifrado: ServicioCifrado) -> None:
             fecha_hoy = date.today().strftime("%d-%m-%Y")
             titulo = input("Título del informe (Enter para título por defecto): ").strip()
             titulo = titulo or f"Informe General EcoTech Solutions ({fecha_hoy})"
-            emps, deptos, proys, regs = _construir_objetos_dominio(cifrado)
+            emps, deptos, proys, regs = _construir_objetos_dominio()
 
             if op == "1":
                 ruta = carpeta_reportes / f"informe_ecotech_{fecha_hoy}.xlsx"
@@ -598,7 +594,6 @@ def menu_informes(cifrado: ServicioCifrado) -> None:
 
 
 # Módulo 7: Usuarios y Roles (solo Administrador)
-
 def menu_usuarios() -> None:
     while True:
         print("\n--- GESTIÓN DE USUARIOS Y ROLES ---")
@@ -654,21 +649,15 @@ def menu_usuarios() -> None:
 
 
 # Punto de entrada principal
-
 def main() -> None:
     if not inicializar_bd():
         print("[Error] No se pudo inicializar la base de datos. Revisa los permisos de carpeta.")
         return
 
-    try:
-        cifrado = ServicioCifrado()
-    except ValueError as err:
-        print(f"[Error de configuración] {err}")
-        print("Verifica que el archivo .env exista en la raíz con CLAVE_CIFRADO válida.")
-        return
+    cifrado = ServicioCifrado()
 
     while True:
-        usuario = iniciar_sesion(cifrado)
+        usuario = iniciar_sesion()
         if usuario is None:
             print("Hasta luego.")
             break
@@ -687,7 +676,7 @@ def main() -> None:
                 ("proyectos", "Gestión de Proyectos", lambda: menu_proyectos(usuario)),
                 ("horas", "Registros de Tiempo", lambda: menu_registros(usuario)),
                 ("consultas_externas", "Consultas Externas (Clima y Divisas)", menu_consultas_externas),
-                ("informes", "Generación de Informes (Excel / PDF)", lambda: menu_informes(cifrado)),
+                ("informes", "Generación de Informes (Excel / PDF)", menu_informes),
                 ("usuarios", "Gestión de Usuarios y Roles", menu_usuarios),
             ]
 

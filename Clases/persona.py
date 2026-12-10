@@ -32,17 +32,19 @@ class Persona(ABC):
         return self.__email
 
     def obtenerNombre(self) -> str:
-        #Método compatible con Departamento y otras clases del diagrama
+        # Método compatible con Departamento y otras clases del diagrama
         return self.__nombre
 
     @abstractmethod
     def validarDatos(self) -> bool:
-        #Valida los datos personales básicos alineados con la BD
+        # Valida datos personales en texto plano o ya protegidos con hash SHA-256 (64 hex chars)
         if not isinstance(self.__nombre, str) or not (2 <= len(self.__nombre.strip()) <= 100):
             return False
         if not isinstance(self.__direccion, str) or not self.__direccion.strip():
             return False
-        if not isinstance(self.__email, str) or "@" not in self.__email or "." not in self.__email:
+        es_hash_email = isinstance(self.__email, str) and len(self.__email) == 64
+        es_email_plano = isinstance(self.__email, str) and "@" in self.__email and "." in self.__email
+        if not (es_hash_email or es_email_plano):
             return False
         if not isinstance(self.__telefono, str) or len(self.__telefono.strip()) < 8:
             return False
