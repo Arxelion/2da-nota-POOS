@@ -1,5 +1,4 @@
 import hashlib
-import os
 import sqlite3
 from pathlib import Path
 
@@ -8,10 +7,8 @@ RUTA_BD = Path(__file__).resolve().parent / "conexion.db"
 
 
 def _generar_hash_semilla(password: str) -> str:
-    """Genera un hash PBKDF2-HMAC-SHA256 con salt aleatorio"""
-    salt = os.urandom(16)
-    hash_bytes = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 100_000)
-    return f"{salt.hex()}:{hash_bytes.hex()}"
+    """Genera un hash SHA-256 para la contraseña inicial"""
+    return hashlib.sha256(password.encode("utf-8")).hexdigest()
 
 
 def obtener_conexion() -> sqlite3.Connection:

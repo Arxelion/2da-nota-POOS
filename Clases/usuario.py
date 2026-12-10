@@ -7,12 +7,11 @@ from Clases.servicio_cifrado import ServicioCifrado
 PATRON_USERNAME = re.compile(r"^[A-Za-z0-9._-]+$")
 MIN_USERNAME = 3
 MAX_USERNAME = 30
-MIN_HASH = 10
-MAX_HASH = 256
+LARGO_SHA256 = 64
 
 
 class Usuario:
-    #Representa una cuenta de acceso vinculada a un Empleado y un Rol
+    # Representa una cuenta de acceso vinculada a un Empleado y un Rol
 
     def __init__(
         self,
@@ -22,7 +21,7 @@ class Usuario:
         rol: Rol,
         id: int | None = None,
     ):
-        #Validación de username 
+        # Validación de username
         if not isinstance(username, str):
             raise TypeError("El username debe ser un texto.")
         username_limpio = username.strip()
@@ -31,11 +30,11 @@ class Usuario:
         if not PATRON_USERNAME.match(username_limpio):
             raise ValueError("El username solo puede contener letras, números, '.', '_' o '-'.")
 
-        #Validación básica del hash almacenado (formato salt_hex:hash_hex)
-        if not isinstance(passwordHash, str) or ":" not in passwordHash or not (MIN_HASH <= len(passwordHash) <= MAX_HASH):
-            raise ValueError("El passwordHash no tiene un formato válido (esperado: salt_hex:hash_hex).")
+        # Validación básica del hash SHA-256 almacenado (64 caracteres hexadecimales)
+        if not isinstance(passwordHash, str) or len(passwordHash) != LARGO_SHA256:
+            raise ValueError("El passwordHash no tiene un formato SHA-256 válido (64 caracteres).")
 
-        #Validación de tipos para mantener integridad del modelo
+        # Validación de tipos para mantener integridad del modelo
         if not isinstance(empleado, Empleado):
             raise TypeError("El atributo empleado debe ser una instancia de Empleado.")
         if not isinstance(rol, Rol):
@@ -68,17 +67,17 @@ class Usuario:
         return self.__rol
 
     def autenticarContrasena(self, password: str) -> bool:
-        #Verifica la contraseña usando PBKDF2-HMAC-SHA256 con comparación segura
+        # Verifica la contraseña usando SHA-256
         return ServicioCifrado.verificar_password(password, self.__passwordHash)
 
     def actualizarPasswordHash(self, nuevo_hash: str) -> None:
-        #Actualiza el hash de contraseña validando su formato antes de guardarlo
-        if not isinstance(nuevo_hash, str) or ":" not in nuevo_hash or not (MIN_HASH <= len(nuevo_hash) <= MAX_HASH):
-            raise ValueError("El nuevo passwordHash no tiene un formato válido.")
+        # Actualiza el hash de contraseña validando su largo SHA-256 antes de guardarlo
+        if not isinstance(nuevo_hash, str) or len(nuevo_hash) != LARGO_SHA256:
+            raise ValueError("El nuevo passwordHash no tiene un formato SHA-256 válido.")
         self.__passwordHash = nuevo_hash
 
     def tienePermiso(self, modulo: str) -> bool:
-        #Consulta si el rol asignado al usuario permite acceder al módulo
+        # Consulta si el rol asignado al usuario permite acceder al módulo
         return self.__rol.tienePermiso(modulo)
 
     def __str__(self) -> str:

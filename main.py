@@ -77,7 +77,7 @@ def _pausa() -> None:
 
 # Autenticación
 def iniciar_sesion() -> Usuario | None:
-    # Solicita credenciales, verifica el hash PBKDF2 y devuelve la instancia Usuario
+    # Solicita credenciales, verifica el hash SHA-256 y devuelve la instancia Usuario
     print("\n" + "=" * 50)
     print("       ECOTECH SOLUTIONS - INICIO DE SESIÓN")
     print("=" * 50)
